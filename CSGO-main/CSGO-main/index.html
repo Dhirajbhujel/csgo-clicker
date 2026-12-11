@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>A3 Armory — CS:GO Clicker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f15">
+    <meta name="description" content="Build your collection in A3 Armory, a CS:GO-inspired clicker game.">
+
+    <!-- MAIN CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- GOOGLE FONTS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body class="theme-darkmatter">
+
+    <!-- ========================================================= -->
+    <!-- DEBUG CONSOLE (F2 TO OPEN) -->
+    <!-- ========================================================= -->
+    <div id="debugConsole" class="debug-console">
+        <div class="debug-header">DEBUG CONSOLE (F2)</div>
+        <pre id="debugBody" class="debug-body"></pre>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MAIN APP WRAPPER -->
+    <!-- ========================================================= -->
+    <div id="appWrapper">
+        <!-- ========================================================= -->
+        <!-- LOGIN SCREEN -->
+        <!-- ========================================================= -->
+        <div id="loginContainer" class="login-container">
+            <div class="login-card">
+                <div class="login-emblem" aria-hidden="true">A3</div>
+                <p class="eyebrow">COMMUNITY ARMORY</p>
+                <h1>A3 <span>ARMORY</span></h1>
+                <p class="login-subtitle">Build your collection. Make every pull count.</p>
+
+                <div class="login-field">
+                    <label for="loginUsername">PLAYER NAME</label>
+                    <input id="loginUsername" type="text" autocomplete="off" placeholder="Enter username">
+                </div>
+
+                <div class="login-field">
+                    <label for="loginPassword">PASSWORD</label>
+                    <input id="loginPassword" type="password" placeholder="Enter password">
+                </div>
+
+                <button id="loginBtn" class="btn primary">Enter the armory <span aria-hidden="true">↗</span></button>
+                <p class="login-note">New here? Your account is created when you sign in.</p>
+
+                <div id="loginError" class="login-error" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- GAME AREA -->
+        <!-- ========================================================= -->
+        <div id="gameArea" class="game-area" style="display:none;">
+
+            <!-- ===================== SIDEBAR ======================= -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="brand-lockup"><span class="brand-mark">A3</span><span class="sidebar-title">ARMORY<small>COLLECTION HUB</small></span></div>
+                    <div class="sidebar-user"><span class="online-dot"></span><span id="hudUsername">User</span><span id="hudRank" class="hud-rank">Rookie</span></div>
+                </div>
+                <!-- SIDEBAR NAVIGATION -->
+                <nav class="sidebar-nav">
+                    <button class="side-btn active" data-view-target="clickerView"><span class="nav-index">01</span><span>Overview</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="casesView"><span class="nav-index">02</span><span>Case opening</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="inventoryView"><span class="nav-index">03</span><span>Inventory</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="upgradesView"><span class="nav-index">04</span><span>Upgrades</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="mysteryView"><span class="nav-index">05</span><span>Mystery box</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="blackjackView"><span class="nav-index">06</span><span>Blackjack</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="leaderboardView"><span class="nav-index">07</span><span>Leaderboard</span><span class="nav-arrow">↗</span></button>
+                    <button class="side-btn" data-view-target="settingsView"><span class="nav-index">08</span><span>Settings</span><span class="nav-arrow">↗</span></button>
+                </nav>
+
+                <!-- SIDEBAR FOOTER -->
+                <div class="sidebar-footer">
+                    <button id="openOwnerPanelBtn" class="btn small owner-btn" style="display:none;">Owner
+                        Panel</button>
+                    <button id="rebirthBtn" class="rebirth-btn" type="button"><span class="rebirth-symbol">⟳</span><span class="rebirth-copy"><strong>Rebirth</strong><small id="rebirthProgressLabel">$0 / $25,000</small></span><span class="rebirth-token" id="rebirthCount">R0</span><span class="rebirth-progressbar"><span id="rebirthProgressFill"></span></span></button>
+                </div>
+            </aside>
+
+            <!-- ===================== MAIN CONTENT =================== -->
+            <main class="main-content">
+
+                <!-- ===================== HUD BAR ===================== -->
+                <header class="hud-bar">
+                    <div class="hud-group">
+                        <span class="hud-label">WALLET</span>
+                        <span id="moneyDisplay" class="hud-value">$0</span>
+                    </div>
+
+                    <div class="hud-group">
+                        <span class="hud-label">CASES</span>
+                        <span id="caseCountDisplay" class="hud-value">0</span>
+                    </div>
+
+                    <div class="hud-group">
+                        <span class="hud-label">CLICKS</span>
+                        <span id="clickCountDisplay" class="hud-value">0</span>
+                    </div>
+
+                    <div class="hud-group">
+                        <span class="hud-label">PER SEC</span>
+                        <span id="cpsDisplay" class="hud-value">0.0</span>
+                    </div>
+
+                    <div class="hud-group hud-xp">
+                        <span class="hud-label">PLAYER XP</span>
+                        <div class="xp-bar">
+                            <div id="xpFill" class="xp-fill"></div>
+                        </div>
+                        <span id="xpText" class="xp-text">Level 1 • 0 / 100 XP · XP every 5 clicks</span>
+                    </div>
+                </header>
+                <!-- ========================================================= -->
+                <!-- CLICKER VIEW -->
+                <!-- ========================================================= -->
+                <section id="clickerView" class="view active">
+                    <header class="view-heading"><div><span class="eyebrow">YOUR OPERATOR DASHBOARD</span><h2>Welcome to the armory</h2><p>Earn credits, open cases, and build a collection worth showing off.</p></div><span class="heading-chip"><span class="online-dot"></span> SESSION ACTIVE</span></header>
+                    <div class="clicker-layout">
+                        <div class="clicker-hero panel">
+                            <div class="hero-copy"><span class="eyebrow">DAILY GRIND · SEASON 01</span><h3>Every click moves<br>you closer to a drop.</h3><p>Stack credits and put them toward your next case.</p><button id="bigClickBtn" class="big-click-btn"><span class="click-symbol">+</span><span>Earn credits</span><span class="click-value">+<b id="clickPowerValue">1</b> per click</span></button></div>
+                            <div class="hero-weapon" id="featureWeaponArt" aria-hidden="true"></div>
+                            <div id="heroLoadoutName" class="hero-serial">FEATURED SKIN · EQUIP ONE FROM INVENTORY</div>
+                        </div>
+                        <aside class="clicker-side panel"><span class="eyebrow">COLLECTION STATUS</span><div class="side-stat"><span>Current level</span><strong id="clickerLevel">01</strong></div><div class="side-stat"><span>Collection value</span><strong id="collectionValue">$0</strong></div><div class="side-stat"><span>Items owned</span><strong id="collectionCount">0</strong></div><div class="side-stat"><span>Rare sets</span><strong id="collectionSetCount">0/3</strong></div><div class="status-line"><span class="online-dot"></span> Your progress saves automatically</div><div class="daily-bonus-card"><div class="daily-bonus-top"><span class="eyebrow">DAILY CONTRACT</span><strong>+$150</strong></div><p>Armory stipend · resets daily</p><button id="dailyBonusBtn" class="daily-bonus-btn" type="button">Claim credits <span>↗</span></button><span id="dailyBonusStatus" class="daily-bonus-status" aria-live="polite"></span></div></aside>
+                    </div>
+                    <div class="section-caption"><span>QUICK ACCESS</span><span>Choose your next move</span></div>
+                    <div class="quick-actions"><button class="quick-card" data-view-target="casesView"><span class="quick-icon">✦</span><span><strong>Open a case</strong><small>Try your luck on a new skin</small></span><b>↗</b></button><button class="quick-card" data-view-target="inventoryView"><span class="quick-icon">◈</span><span><strong>View inventory</strong><small>See everything you have collected</small></span><b>↗</b></button></div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- CASES VIEW -->
+                <!-- ========================================================= -->
+                <section id="casesView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">THE DROP ZONE</span><h2>Case opening</h2><p>One case can change your whole loadout. What are you hoping for?</p></div><span class="heading-chip">SERIES 01</span></header>
+                    <div id="caseSelectGrid" class="case-select-grid" role="group" aria-label="Choose a case"></div>
+                    <div class="case-open-layout"><div class="case-feature panel"><div class="case-copy"><span id="selectedCaseEyebrow" class="eyebrow">A3 SUPPLY DROP</span><h3 id="selectedCaseName">Standard Supply</h3><p id="selectedCaseDescription">A little risk. A lot of possibility.</p><div class="case-price-box"><span>CASE PRICE</span><strong id="casePriceValue">$100</strong></div><button id="caseContentsBtn" class="case-contents-trigger" type="button">View drops &amp; odds <span>↗</span></button><div class="case-buttons"><button id="openCaseBtn" class="btn primary">Open 1 case <span>↗</span></button><button id="open10CasesBtn" class="btn secondary">Open 10 <span id="open10Price" class="case-ten-cost">$1,000</span></button></div></div><div class="case-art-wrap"><span id="selectedCaseTag" class="case-art-tag">FIELD ISSUE</span><img id="selectedCaseArt" class="case-art-image" src="assets/cases/case-standard.png" alt="Standard weapon case"></div></div><aside class="drop-odds panel"><div class="odds-heading"><div><span class="eyebrow">DROP TABLE</span><h3>Rarity odds</h3></div><span class="odds-info">i</span></div><div class="odds-list"><div class="odds-row rarity-milspec"><span>Mil-Spec</span><strong>60.00%</strong></div><div class="odds-row rarity-restricted"><span>Restricted</span><strong>20.00%</strong></div><div class="odds-row rarity-classified"><span>Classified</span><strong>12.00%</strong></div><div class="odds-row rarity-covert"><span>Covert</span><strong>6.00%</strong></div><div class="odds-row rarity-contraband"><span>Contraband</span><strong>1.50%</strong></div><div class="odds-row rarity-knives"><span>Knife</span><strong>0.50%</strong></div></div><p class="odds-footnote">Odds shown per case. Premium cases improve the chance at higher rarity drops.</p></aside><div id="caseResult" class="case-result panel" aria-live="polite"><span class="result-dot"></span><span>Choose a case, then open it.</span></div></div>
+                    <section class="case-preview-panel panel" aria-label="Possible case drops">
+                        <div class="case-preview-heading"><div><span class="eyebrow">PREVIEW ONLY</span><h3>Possible drops</h3><p>Sample items from <strong id="casePreviewCaseName">Standard Supply</strong> · see all drops and exact odds above.</p></div><span class="case-preview-badge">NO CREDITS SPENT</span></div>
+                        <div id="casePreviewStrip" class="case-preview-strip" aria-live="polite"></div>
+                    </section>
+                    <div id="caseBatchResults" class="case-batch-results" hidden></div>
+                    <div id="caseSpinModal" class="case-spin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="caseSpinTitle">
+                        <div class="case-spin-dialog">
+                            <div class="case-spin-heading"><div><span class="eyebrow">CASE OPENING</span><h3 id="caseSpinTitle">Your case is spinning</h3><p id="caseSpinSubtitle">A drop is on its way.</p></div><button id="skipRollBtn" class="roll-skip-btn" type="button" hidden>Skip animation <b>↗</b></button></div>
+                            <div id="rollViewport" class="roll-viewport"><div class="roll-marker"></div><div id="rollStrip" class="roll-strip"></div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- INVENTORY VIEW -->
+                <!-- ========================================================= -->
+                <section id="inventoryView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">YOUR COLLECTION</span><h2>Inventory</h2><p>Every drop, all in one place. <a class="weapon-source-link" href="https://www.csgodatabase.com/weapons/" target="_blank" rel="noopener noreferrer">Weapon images: CSGO Database ↗</a></p></div><span class="heading-chip"><span id="inventoryCount">0</span> / <span id="inventoryCapacity">50</span> ITEMS</span></header>
+                    <div class="inventory-toolbar"><div id="inventoryNotice" class="inventory-notice" aria-live="polite"></div><label class="inventory-search"><span>⌕</span><input id="inventorySearch" type="search" placeholder="Search skins" autocomplete="off"></label><label class="inventory-sort"><span>SORT BY</span><select id="inventorySort"><option value="newest">Newest</option><option value="value-desc">Value: high to low</option><option value="value-asc">Value: low to high</option><option value="name">Name</option><option value="rarity">Rarity</option></select></label><div class="inventory-bulk-controls"><label class="inventory-select-visible"><input id="selectVisibleInventory" type="checkbox"><span>Select visible</span></label><span id="selectedInventoryCount" class="selected-inventory-count">0 selected</span><button id="sellSelectedBtn" class="sell-selected-btn" type="button" disabled>Sell selected · $0</button></div></div>
+                    <section class="collection-showcase panel"><div class="collection-showcase-heading"><div><span class="eyebrow">RARE COLLECTIONS</span><h3>Complete a set. Claim the bounty.</h3></div><span id="collectionCompletionChip" class="heading-chip">0 / 3 COMPLETE</span></div><div id="collectionSetGrid" class="collection-set-grid"></div></section>
+                    <section class="tradeup-bench panel"><div class="tradeup-heading"><div><span class="eyebrow">WORKSHOP · TRADE-UP</span><h3>Turn duplicates into a better drop</h3><p>Combine three matching weapons into a higher tier finish with a higher resale value.</p></div><span class="tradeup-emblem">3×</span></div><div class="tradeup-controls"><label class="tradeup-select-label"><span>AVAILABLE MATCHES</span><select id="tradeupSelect"><option value="">Collect 3 matching weapons</option></select></label><button id="tradeupBtn" class="tradeup-btn" type="button" disabled>Combine weapons <span>↗</span></button></div><div id="tradeupMessage" class="tradeup-message" aria-live="polite">Three copies of the same weapon and rarity unlock a trade-up.</div></section>
+                    <div id="inventoryGrid" class="inventory-grid"></div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- UPGRADES VIEW -->
+                <!-- ========================================================= -->
+                <section id="upgradesView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">OPERATOR PROGRESSION</span><h2>Upgrades</h2><p>Invest credits in your click power, case odds, and collection capacity.</p></div><span class="heading-chip">7 UPGRADE PATHS</span></header>
+                    <div id="upgradeNotice" class="upgrade-notice" aria-live="polite">Buy upgrades to improve earnings, odds, and storage.</div>
+
+                    <div class="upgrade-list">
+
+                        <div class="upgrade-item" data-upg="clickPower">
+                            <span class="upgrade-icon">↗</span>
+                            <h3>Click Power</h3>
+                            <p>Earn more credits from every manual click.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">1</b></span><strong class="upgrade-cost">$200</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $200</button>
+                        </div>
+
+                        <div class="upgrade-item" data-upg="autoClicker">
+                            <span class="upgrade-icon">◷</span>
+                            <h3>Auto Clicker</h3>
+                            <p>Automatically earns credits every second.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">0</b></span><strong class="upgrade-cost">$100</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $100</button>
+                        </div>
+
+                        <div class="upgrade-item" data-upg="luckBoost">
+                            <span class="upgrade-icon">✦</span>
+                            <h3>Luck Boost</h3>
+                            <p>Shift drop odds toward high rarity skins.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">0</b></span><strong class="upgrade-cost">$100</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $100</button>
+                        </div>
+
+                        <div class="upgrade-item" data-upg="caseDiscount">
+                            <span class="upgrade-icon">%</span>
+                            <h3>Case Discount</h3>
+                            <p>Save 2% per level, up to 20% total.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">0</b></span><strong class="upgrade-cost">$100</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $100</button>
+                        </div>
+
+                        <div class="upgrade-item" data-upg="xpBoost">
+                            <span class="upgrade-icon">✧</span>
+                            <h3>XP Boost</h3>
+                            <p>Gain 5% more XP per level, up to 50%.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">0</b></span><strong class="upgrade-cost">$100</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $100</button>
+                        </div>
+
+                        <div class="upgrade-item" data-upg="inventorySize">
+                            <span class="upgrade-icon">▤</span>
+                            <h3>Inventory Size</h3>
+                            <p>Expand your collection by 10 slots per level.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">0</b></span><strong class="upgrade-cost">$100</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $100</button>
+                        </div>
+
+                        <div class="upgrade-item" data-upg="rebirthBoost">
+                            <span class="upgrade-icon">⟳</span>
+                            <h3>Rebirth Boost</h3>
+                            <p>Increase the permanent bonus from future rebirths.</p>
+                            <span class="upgrade-effect"></span>
+                            <div class="upgrade-meta"><span>LEVEL <b class="upgrade-level">0</b></span><strong class="upgrade-cost">$100</strong></div>
+                            <button class="upgrade-buy" type="button" disabled>Upgrade · $100</button>
+                        </div>
+
+                    </div>
+                </section>
+                <!-- ========================================================= -->
+                <!-- MYSTERY BOX VIEW -->
+                <!-- ========================================================= -->
+                <section id="mysteryView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">DAILY SUPPLY DROP</span><h2>Mystery Box</h2><p>Open a daily box for credits, XP, a free case, or a rare skin.</p></div><span class="heading-chip">24 HOUR RESET</span></header>
+                    <div class="mystery-feature panel"><div class="mystery-box-art" aria-hidden="true"><img class="mystery-open-art" src="assets/cases/mystery-open.png" alt="Open mystery reward case"></div><div class="mystery-copy"><span class="eyebrow">SEALED REWARD</span><h3>Something good<br>could be inside.</h3><p>Your reward is picked when you open the box. Check back when the daily timer resets.</p><button id="openMysteryBtn" class="btn primary">Open Mystery Box <span>↗</span></button></div></div>
+                    <div id="mysteryResult" class="mystery-result" aria-live="polite">Ready to open…</div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- BLACKJACK VIEW -->
+                <!-- ========================================================= -->
+                <section id="blackjackView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">TABLE GAMES</span><h2>Blackjack</h2><p>Beat the dealer without going over 21. Choose a wager, then deal in.</p></div><span class="heading-chip">NATURAL PAYS 3:2</span></header>
+                    <div class="blackjack-area">
+                        <div class="bj-table-top"><div class="bj-table-brand"><span class="bj-chip-mark">A3</span><span>ARMORY<br><small>HIGH STAKES TABLE</small></span></div><span class="bj-table-limit">MAX WAGER <b>$999,999,999</b></span></div>
+                        <div class="bj-hand dealer-hand"><div class="bj-hand-heading"><div><span class="eyebrow">HOUSE</span><h3>Dealer</h3></div><span class="bj-score" id="bjDealerScore">—</span></div><div id="bjDealer" class="bj-cards" aria-label="Dealer cards"></div></div>
+                        <div class="bj-table-divider"><span>♠</span><span id="bjResult" class="bj-result" aria-live="polite">Choose your wager, then deal.</span><span>♠</span></div>
+                        <div class="bj-hand player-hand"><div class="bj-hand-heading"><div><span class="eyebrow">PLAYER</span><h3>Your hand</h3></div><span class="bj-score" id="bjPlayerScore">—</span></div><div id="bjPlayer" class="bj-cards" aria-label="Your cards"></div></div>
+                        <div class="bj-controls"><label class="bj-wager"><span>WAGER</span><select id="bjBetSelect" aria-label="Choose a preset wager"><option value="100">$100</option><option value="500">$500</option><option value="1000">$1,000</option><option value="5000">$5,000</option><option value="custom">Custom amount</option></select><input id="bjCustomBet" type="number" min="1" max="999999999" step="1" value="100" inputmode="numeric" aria-label="Custom wager amount"><small id="bjBetHint">Enter any whole credit amount.</small></label><div class="bj-buttons"><button id="bjDealBtn" class="btn primary">Deal hand</button><button id="bjHitBtn" class="btn secondary" disabled>Hit</button><button id="bjStandBtn" class="btn secondary" disabled>Stand</button></div><span class="bj-rules-note">Blackjack pays 3:2. Other wins pay 1:1; a push returns your wager.</span></div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- LEADERBOARD VIEW -->
+                <!-- ========================================================= -->
+                <section id="leaderboardView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">COMMUNITY RANKINGS</span><h2>Leaderboard</h2><p>See who has stacked the most credits and climbed the levels.</p></div><span class="heading-chip">TOP 20 PLAYERS</span></header>
+
+                    <table id="leaderboardTable" class="leaderboard-table">
+                        <tr>
+                            <th>User</th>
+                            <th>Rank</th>
+                            <th>Money</th>
+                            <th>Level</th>
+                        </tr>
+                    </table>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- SETTINGS VIEW -->
+                <!-- ========================================================= -->
+                <section id="settingsView" class="view">
+                    <header class="view-heading"><div><span class="eyebrow">PREFERENCES</span><h2>Settings</h2><p>Adjust the look and feel of your armory.</p></div><span class="heading-chip">SAVED TO PROFILE</span></header>
+
+                    <div class="settings-group">
+                        <label>Theme</label>
+                        <select id="themeSelect">
+                            <option value="darkmatter">Dark Matter</option>
+                            <option value="electric">Electric</option>
+                            <option value="fire">Fire</option>
+                            <option value="hyper">Hyper</option>
+                            <option value="neo">Neo</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-group">
+                        <label>
+                            <input type="checkbox" id="sfxToggle" checked>
+                            Sound Effects
+                        </label>
+                    </div>
+
+                    <div class="settings-group">
+                        <label>
+                            <input type="checkbox" id="streamerModeToggle">
+                            Streamer Mode
+                        </label>
+                    </div>
+                </section>
+                <!-- ========================================================= -->
+                <!-- OWNER LOGIN MODAL -->
+                <!-- ========================================================= -->
+                <div id="ownerLoginModal" class="modal hidden">
+                    <div class="modal-content owner-login-dialog">
+                        <h2>Owner Login</h2>
+                        <p class="owner-login-hint">Enter the owner password to unlock admin controls.</p>
+
+                        <div class="modal-field">
+                            <label>Username</label>
+                            <input id="ownerUserInput" type="text" autocomplete="username">
+                        </div>
+
+                        <div class="modal-field">
+                            <label>Password</label>
+                            <input id="ownerPassInput" type="password" autocomplete="current-password">
+                        </div>
+
+                        <div id="ownerLoginError" class="modal-error" style="display:none;"></div>
+
+                        <div class="modal-buttons">
+                            <button id="ownerLoginBtn" class="btn primary">Login</button>
+                            <button id="ownerLoginCancelBtn" class="btn secondary">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- OWNER PANEL -->
+                <!-- ========================================================= -->
+                <div id="ownerPanelModal" class="modal hidden">
+                    <div class="modal-content owner-panel">
+
+                        <div class="owner-header">
+                            <h2>Owner Panel</h2>
+                            <button id="ownerPanelCloseBtn" class="btn small danger">Close</button>
+                        </div>
+
+                        <!-- OWNER TABS -->
+                        <div class="owner-tabs">
+                            <button class="admin-tab active" data-owner-tab="ownerPowersTab">Powers</button>
+                            <button class="admin-tab" data-owner-tab="ownerSpawnTab">Spawn</button>
+                            <button class="admin-tab" data-owner-tab="ownerTrollTab">Troll</button>
+                        </div>
+
+                        <!-- OWNER TAB CONTENTS -->
+                        <div class="owner-tab-contents">
+
+                            <!-- POWERS TAB -->
+                            <div id="ownerPowersTab" class="admin-tab-content active">
+                                <h3>Owner Powers</h3>
+
+                                <button id="opInfiniteMoneyBtn" class="btn full">Infinite Money</button>
+                                <button id="opInfiniteXpBtn" class="btn full">Infinite XP</button>
+                                <button id="opMaxLevelBtn" class="btn full">Max Level</button>
+                                <button id="opGodModeBtn" class="btn full">Toggle God Mode</button>
+                                <button id="opLuckModeBtn" class="btn full">Toggle Luck Mode</button>
+                            </div>
+
+                            <!-- SPAWN TAB -->
+                            <div id="ownerSpawnTab" class="admin-tab-content">
+                                <h3>Spawn Items</h3>
+
+                                <button id="spawnItemBtn" class="btn full">Spawn Milspec</button>
+                                <button id="spawnHyperBtn" class="btn full">Spawn Hyper</button>
+                                <button id="spawnContrabandBtn" class="btn full">Spawn Contraband</button>
+                                <button id="spawnKnifeBtn" class="btn full">Spawn Knife</button>
+
+                                <h3>Inventory Tools</h3>
+                                <input id="invItemIdInput" type="number" placeholder="Item index">
+                                <button id="invDuplicateBtn" class="btn full">Duplicate Item</button>
+                                <button id="invDeleteBtn" class="btn full danger">Delete Item</button>
+                            </div>
+
+                            <!-- TROLL TAB -->
+                            <div id="ownerTrollTab" class="admin-tab-content">
+                                <h3>Troll Tools</h3>
+
+                                <button id="trollFakePullBtn" class="btn full">Fake Hyper Pull</button>
+                                <button id="trollFakeBalanceBtn" class="btn full">Fake Balance</button>
+                                <button id="trollGhostInventoryBtn" class="btn full">Ghost Inventory</button>
+                                <button id="trollScreenShakeBtn" class="btn full">Screen Shake</button>
+                                <button id="trollFlashbangBtn" class="btn full">Flashbang</button>
+                                <button id="trollInvertControlsBtn" class="btn full">Invert Controls</button>
+                                <button id="trollFakeBanBtn" class="btn full danger">Fake Ban Popup</button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div id="caseContentsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="caseContentsTitle">
+                    <div class="modal-content case-contents-dialog">
+                        <div class="case-contents-heading"><div><span class="eyebrow">DROP TABLE</span><h2 id="caseContentsTitle">Case contents</h2><p id="caseContentsSummary"></p></div><button id="closeCaseContentsBtn" class="btn small secondary" type="button">Close</button></div>
+                        <div id="caseContentsList" class="case-contents-list"></div>
+                    </div>
+                </div>
+
+                <div id="skinInspectModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="skinInspectName">
+                    <div class="modal-content skin-inspect-dialog">
+                        <div class="skin-inspect-heading"><div><span class="eyebrow">SKIN INSPECTION</span><span id="skinInspectRarity" class="skin-inspect-rarity rarity-milspec">MIL-SPEC</span></div><button id="closeSkinInspectBtn" class="btn small secondary" type="button">Close</button></div>
+                        <div id="skinInspectArt" class="skin-inspect-art"></div>
+                        <h2 id="skinInspectName">Skin name</h2>
+                        <div class="skin-inspect-stats">
+                            <div><span>WEAR</span><strong id="skinInspectWear">—</strong></div>
+                            <div><span>FLOAT</span><strong id="skinInspectFloat">—</strong></div>
+                            <div><span>SELL VALUE</span><strong id="skinInspectValue">$0</strong></div>
+                            <div><span>CASE</span><strong id="skinInspectCase">—</strong></div>
+                        </div>
+                        <div class="skin-inspect-actions"><button id="equipSkinBtn" class="btn primary" type="button">Equip on Overview</button><button id="inspectSellBtn" class="btn secondary" type="button">Sell skin</button></div>
+                    </div>
+                </div>
+
+                <div id="rebirthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rebirthModalTitle">
+                    <div class="modal-content rebirth-modal">
+                        <div class="rebirth-modal-mark">⟳</div>
+                        <span class="eyebrow">PRESTIGE RESET</span>
+                        <h2 id="rebirthModalTitle">Ready for a fresh run?</h2>
+                        <p>Rebirth spends your current run to give you a permanent earning bonus.</p>
+                        <div class="rebirth-reward"><span>PERMANENT EARNING BONUS</span><strong id="rebirthGainText">+25%</strong></div>
+                        <div class="rebirth-requirement"><span>Wallet requirement</span><strong id="rebirthRequirementText">$25,000</strong><small id="rebirthAvailableText">Current wallet: $0</small></div>
+                        <div class="rebirth-reset-note"><strong>This resets</strong><span>Credits, cases, level, clicks, and regular upgrades.</span><strong>You keep</strong><span>Your username, settings, inventory, rebirth count, and Rebirth Boost level.</span></div>
+                        <div class="modal-buttons"><button id="rebirthConfirmBtn" class="btn primary" type="button" disabled>Rebirth</button><button id="rebirthCancelBtn" class="btn secondary" type="button">Keep playing</button></div>
+                    </div>
+                </div>
+
+            </main>
+        </div> <!-- END GAME AREA -->
+
+    </div> <!-- END APP WRAPPER -->
+    <!-- ========================================================= -->
+    <!-- SCRIPT -->
+    <!-- ========================================================= -->
+    <script src="script.js"></script>
+
+    <!-- Code injected by live-server -->
+    <script>
+        // <![CDATA[  <-- For SVG support
+        if ('WebSocket' in window) {
+            (function () {
+                function refreshCSS() {
+                    var sheets = [].slice.call(document.getElementsByTagName("link"));
+                    var head = document.getElementsByTagName("head")[0];
+                    for (var i = 0; i < sheets.length; ++i) {
+                        var elem = sheets[i];
+                        var parent = elem.parentElement || head;
+                        parent.removeChild(elem);
+                        var rel = elem.rel;
+                        if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+                            var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+                            elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+                        }
+                        parent.appendChild(elem);
+                    }
+                }
+                var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+                var address = protocol + window.location.host + window.location.pathname + '/ws';
+                var socket = new WebSocket(address);
+                socket.onmessage = function (msg) {
+                    if (msg.data == 'reload') window.location.reload();
+                    else if (msg.data == 'refreshcss') refreshCSS();
+                };
+                if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+                    console.log('Live reload enabled.');
+                    sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+                }
+            })();
+        }
+        else {
+            console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+        }
+        // ]]>
+    </script>
+</body>
+
+</html>
